@@ -1,0 +1,12 @@
+sysbench \
+--db-driver=pgsql \
+--pgsql-host=192.168.100.2 \
+--pgsql-port=5000 \
+--pgsql-user=postgres \
+--pgsql-password=tanahAnarki12 \
+--pgsql-db=sbtest \
+--report-interval=2 \
+--threads=2 \
+--time=60 \
+/usr/share/sysbench/oltp_read_only.lua \
+run

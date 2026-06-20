@@ -1,0 +1,73 @@
+# ██████╗ ██╗  ██╗██████╗       ██████╗ ███████╗███╗   ███╗
+# ██╔══██╗██║  ██║██╔══██╗      ██╔══██╗██╔════╝████╗ ████║
+# ██████╔╝███████║██████╔╝█████╗██████╔╝█████╗  ██╔████╔██║
+# ██╔═══╝ ██╔══██║██╔═══╝ ╚════╝██╔═══╝ ██╔══╝  ██║╚██╔╝██║
+# ██║     ██║  ██║██║           ██║     ██║     ██║ ╚═╝ ██║
+# ╚═╝     ╚═╝  ╚═╝╚═╝           ╚═╝     ╚═╝     ╚═╝     ╚═╝
+
+---
+- name: Add PPA ondrej
+  apt_repository: 
+    repo: 'ppa:ondrej/php' 
+    state: present
+
+- name: Update cache
+  shell: apt update
+
+- name: Pause 3 second
+  pause:
+    seconds: 3
+
+- name: Installing php7.4
+  apt:
+    name: "{{ php_packages | list}}"
+    state: present
+
+- name: Check fpm pool exists
+  stat:
+    path: /etc/php/7.4/fpm/pool.d/www.conf.dead
+  register: check_pool_php_stat
+
+- name: Disable pool www.conf
+  become: yes
+  command: mv /etc/php/7.4/fpm/pool.d/www.conf /etc/php/7.4/fpm/pool.d/www.conf.dead
+  when: check_pool_php_stat.stat.exists == false
+
+- name: Copy php pool config file
+  template:
+    src: fpm-pool-master.conf.j2
+    dest: "/etc/php/7.4/fpm/pool.d/fpm-{{ php_user_pool_user }}.conf"
+
+- name: Set expose php off
+  become: yes
+  lineinfile:
+    path: /etc/php/7.4/fpm/php.ini
+    regexp: '^expose_php\ \=\ '
+    line: "expose_php = {{ php_expose_php | default('Off') }}"
+
+- name: Increase upload max size
+  become: yes
+  lineinfile:
+    path: /etc/php/7.4/fpm/php.ini
+    regexp: '^upload_max_filesize\ \=\ '
+    line: "upload_max_filesize = {{ php_upload_max_filesize | default('512M') }}"
+
+- name: Increase post max size
+  become: yes
+  lineinfile:
+    path: /etc/php/7.4/fpm/php.ini
+    regexp: '^post_max_size\ \=\ '
+    line: "post_max_size = {{ php_post_max_size | default('512M') }}"
+
+- name: Increase php memory limit
+  become: yes
+  lineinfile:
+    path: /etc/php/7.4/fpm/php.ini
+    regexp: '^memory_limit\ \=\ '
+    line: "memory_limit = {{ php_memory_limit | default('256M') }}"
+
+- name: Starting service php7.4-fpm
+  systemd:
+    name: php7.4-fpm
+    state: restarted
+    enabled: yes

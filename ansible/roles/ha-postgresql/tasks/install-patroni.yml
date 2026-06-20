@@ -1,0 +1,43 @@
+---
+- name: Ensure postgresql service is stoped
+  systemd:
+    name: postgresql
+    state: stopped
+    enabled: no
+
+- name: Install pysyncobj for raft via pip3
+  pip:
+    name: pysyncobj
+    executable: pip3
+
+- name: Ensure directory /var/lib/raft is present
+  file:
+    path: /var/lib/raft
+    state: directory
+    mode: 0775
+    owner: postgres
+    group: postgres
+
+- name: Ensure /var/lib/postgresql/13/data is present
+  file:
+    path: /var/lib/postgresql/13/data
+    state: directory
+    mode: 0700
+    owner: postgres
+    group: postgres
+
+- name: Copy config patroni
+  template:
+    src: "patroni.yml.j2"
+    dest: /etc/patroni/patroni.yml
+  notify: restart patroni
+
+- name: Copy systemd service template
+  template:
+    src: "patroni.service.j2"
+    dest: /etc/systemd/system/patroni.service
+  notify: restart patroni
+
+- name: reload daemon
+  systemd:
+    daemon_reload: yes

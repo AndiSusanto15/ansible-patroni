@@ -1,0 +1,25 @@
+---
+# tasks file for roles/haproxy
+- name: Add PPA haproxy v2.2
+  apt_repository:
+    repo: ppa:vbernat/haproxy-2.2
+
+- name: Install HAProxy v2.2
+  apt:
+    name: haproxy
+    state: present
+
+- name: Check backup config is exist
+  stat:
+    path: /etc/haproxy/haproxy.cfg.backup
+  register: haproxy_config_stat
+
+- name: Backup condfig haproxy
+  command: mv /etc/haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg.backup
+  when: not haproxy_config_stat.stat.exists
+
+- name: Copy config of HAProxy
+  template:
+    src: "new-haproxy.cfg.j2"
+    dest: /etc/haproxy/haproxy.cfg
+  notify: restart HAProxy

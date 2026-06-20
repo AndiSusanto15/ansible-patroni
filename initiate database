@@ -1,0 +1,10 @@
+sysbench \
+--db-driver=pgsql \
+--pgsql-host=192.168.100.2 \
+--pgsql-port=5000 \
+--pgsql-user=postgres \
+--pgsql-password=tanahAnarki12 \
+--pgsql-db=sbtest \
+/usr/share/sysbench/oltp_read_write.lua \
+--tables=10 \
+prepare

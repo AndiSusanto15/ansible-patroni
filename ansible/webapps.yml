@@ -1,0 +1,47 @@
+---
+- name: Setup Webserver and Loadbalancer Server
+  hosts: webapps
+  become: yes
+
+  vars:
+    # REDIS
+    redis_bind_interface: 0.0.0.0
+    redis_maxmemory: 0
+    redis_requirepass: 'vagrant'
+
+    # PHP
+    php_user_pool_user: vagrant
+    php_fpm_pm_max_children: 100
+    php_fpm_pm_start_servers: 5
+    php_fpm_pm_min_spare_servers: 1
+    php_fpm_pm_max_spare_servers: 5
+    php_fpm_pm_max_requests: 500
+
+    php_upload_max_filesize: 512M # default 512M
+    php_post_max_size: 512M # default 512M
+    php_memory_limit: 256M
+    php_expose_php: Off
+
+    # NGINX Vars
+    nginx_remove_default_vhost: yes # Bool
+    nginx_default_vhost_path: /etc/nginx/sites-enabled/default
+    nginx_vhost_path: /etc/nginx/sites-enabled
+    setup_vhost: yes
+
+    # Nginx vhosts vars
+    nginx_vhost:
+      - server_name: kliniq.local
+        doc_root: /vagrant/klinik/public
+        filename: kliniq.local.conf
+
+    # Database Cluster
+    postgres_cluster_list:
+      - { ip: 192.168.100.3, hostname: database1 }
+      - { ip: 192.168.100.4, hostname: database2 }
+      - { ip: 192.168.100.5, hostname: database3 }
+
+  roles:
+    - { role: common, tags: common }
+    - { role: geerlingguy.redis, tags: redis }
+    - { role: webserver, tags: webserver }
+    - { role: haproxy, tags: haproxy }

@@ -1,0 +1,20 @@
+---
+- name: Be sure required packages installed
+  apt:
+    name:
+      - wget
+      - unzip
+    state: present
+
+- name: Check is composer installed
+  stat:
+    path: /usr/local/bin/composer
+  register: composer_stat
+
+- name: Download composer installer
+  shell: php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+  when: composer_stat.stat.exists == false
+
+- name: install composer
+  shell: php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+  when: composer_stat.stat.exists == false

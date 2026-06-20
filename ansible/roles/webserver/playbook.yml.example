@@ -1,0 +1,49 @@
+---
+- hosts: production
+  become: yes
+  vars_files: "{{ playbook_dir }}/vars/passwd.yml"
+  vars:
+    # REDIS | require geerligguy.redis
+    redis_bind_interface: 0.0.0.0
+    redis_maxmemory: 0
+    redis_requirepass: 'rahasia'
+
+    # PHP
+    php_user_pool_user: jhondoe
+    php_fpm_pm_max_children: 100
+    php_fpm_pm_start_servers: 5
+    php_fpm_pm_min_spare_servers: 1
+    php_fpm_pm_max_spare_servers: 5
+    php_fpm_pm_max_requests: 500
+    php_upload_max_filesize: 512M # default 512M
+    php_post_max_size: 512M # default 512M
+    php_memory_limit: 256M
+    php_expose_php: Off
+
+    # NGINX Vars
+    nginx_remove_default_vhost: yes # Bool
+    nginx_default_vhost_path: /etc/nginx/sites-enabled/default
+    nginx_vhost_path: /etc/nginx/conf.d
+    setup_vhost: yes
+    # Nginx vhosts vars
+    nginx_vhost:
+      - server_name: whmcs.local
+        doc_root: /vagrant/whmcs
+        filename: whmcs.local.conf
+        is_default_server: yes
+
+    # NODEJS | require geerligguy.nodejs
+    nodejs_version: '14.x'
+    nodejs_npm_global_packages:
+      - pm2
+      - yarn
+
+  roles:
+    - { role: common }
+    - { role: geerlingguy.nodejs }
+    - { role: geerlingguy.redis }
+    - { role: pigimaru.setupserver }
+
+  tasks:
+    - import_tasks: "{{ playbook_dir }}/tasks/update-time.yml" # Require tasks 
+    - import_tasks: "{{ playbook_dir }}/tasks/security.yml" # Require tasks 

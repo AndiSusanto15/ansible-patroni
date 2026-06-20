@@ -1,0 +1,14 @@
+---
+- name: Be sure group apps is present
+  group:
+    name: "{{ php_user_pool_user }}"
+    state: present
+    system: true
+
+- name: Be sure apps service user is present
+  user:
+    name: "{{ php_user_pool_user }}"
+    group: "{{ php_user_pool_user }}"
+    createhome: true
+    shell: /bin/bash
+    state: present

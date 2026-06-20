@@ -1,0 +1,43 @@
+---
+- name: Add mappings to /etc/hosts
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ item.ip }} {{ item.hostname }}"
+  with_items: "{{ postgres_cluster_list }}"
+
+- name: update repo
+  apt:
+    name: "*"
+    state: latest
+    update_cache: yes
+  when: with_update_repo | bool
+
+- name: install common dependency
+  apt:
+    name:
+      - wget
+      - gnupg2
+      - lsb-release
+      - curl
+      - python3-pip
+
+- name: update timezone to Asia/Jakarta
+  timezone: 
+    name: Asia/Jakarta
+    
+- name: update pip3 latest
+  pip:
+    name: pip
+    extra_args: --upgrade
+    executable: pip3
+
+- name: Install setuptools on pip3
+  pip:
+    name: setuptools
+    executable: pip3
+
+- name: Upgrade setuptools on pip3
+  pip:
+    name: setuptools
+    extra_args: --upgrade
+    executable: pip3

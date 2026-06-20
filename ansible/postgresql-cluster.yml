@@ -1,0 +1,60 @@
+---
+- name: Setup High Availability postgresql
+  become: yes
+  hosts: database1
+  vars:
+    patroni_dcs_method: 'raft' # now available 'raft' and 'etcd3'
+    with_update_repo: yes
+    host_ip: 192.168.100.3
+    patroni_scope_name: skripsi_cluster
+    postgres_admin_user: postgres
+    postgres_admin_pass: tanahAnarki12
+    postgres_replication_user: replicator
+    postgres_replication_pass: terpesona909
+    postgres_cluster_list:
+      - { ip: 192.168.100.3, hostname: database1 }
+      - { ip: 192.168.100.4, hostname: database2 }
+      - { ip: 192.168.100.5, hostname: database3 }
+  roles:
+    - { role: common, tags: common }
+    - { role: ha-postgresql, tags: ha }
+
+- name: Setup High Availability postgresql
+  become: yes
+  hosts: database2
+  vars:
+    patroni_dcs_method: 'raft' # now available 'raft' and 'etcd3'
+    with_update_repo: yes
+    host_ip: 192.168.100.4
+    patroni_scope_name: skripsi_cluster
+    postgres_admin_user: postgres
+    postgres_admin_pass: tanahAnarki12
+    postgres_replication_user: replicator
+    postgres_replication_pass: terpesona909
+    postgres_cluster_list:
+      - { ip: 192.168.100.3, hostname: database1 }
+      - { ip: 192.168.100.4, hostname: database2 }
+      - { ip: 192.168.100.5, hostname: database3 }
+  roles:
+    - { role: common, tags: common }
+    - { role: ha-postgresql, tags: ha }
+
+- name: Setup High Availability postgresql
+  become: yes
+  hosts: database3
+  vars:
+    patroni_dcs_method: 'raft' # now available 'raft' and 'etcd3'
+    with_update_repo: yes
+    host_ip: 192.168.100.5
+    patroni_scope_name: skripsi_cluster
+    postgres_admin_user: postgres
+    postgres_admin_pass: tanahAnarki12
+    postgres_replication_user: replicator
+    postgres_replication_pass: terpesona909
+    postgres_cluster_list:
+      - { ip: 192.168.100.3, hostname: database1 }
+      - { ip: 192.168.100.4, hostname: database2 }
+      - { ip: 192.168.100.5, hostname: database3 }
+  roles:
+    - { role: common, tags: common }
+    - { role: ha-postgresql, tags: ha }

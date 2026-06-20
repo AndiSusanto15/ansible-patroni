@@ -1,0 +1,63 @@
+# ███╗   ██╗ ██████╗ ██╗███╗   ██╗██╗  ██╗
+# ████╗  ██║██╔════╝ ██║████╗  ██║╚██╗██╔╝
+# ██╔██╗ ██║██║  ███╗██║██╔██╗ ██║ ╚███╔╝
+# ██║╚██╗██║██║   ██║██║██║╚██╗██║ ██╔██╗
+# ██║ ╚████║╚██████╔╝██║██║ ╚████║██╔╝ ██╗
+# ╚═╝  ╚═══╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝
+
+- name: Installing Nginx
+  apt:
+    name: 
+      - nginx
+      - certbot
+      - python3-certbot-nginx
+    state: present
+
+- name: Copy general setting
+  copy:
+    src: general.conf
+    dest: /etc/nginx/conf.d
+    owner: root
+    group: root
+    mode: 0644
+
+- name: Remove default nginx vhost config file (if configured).
+  file:
+    path: "{{ nginx_default_vhost_path }}"
+    state: absent
+  when: nginx_remove_default_vhost | bool
+
+- name: Ensure nginx_vhost_path exists.
+  file:
+    path: "{{ nginx_vhost_path }}"
+    state: directory
+    mode: 0755
+
+- name: Check nginx.conf status
+  stat:
+    path: /etc/nginx/nginx.conf.orig
+  register: nginx_config_stat
+
+- name: Backup default config nginx
+  shell: mv /etc/nginx/nginx.conf /etc/nginx/nginx.conf.orig
+  when: nginx_config_stat.stat.exists == false
+
+- name: Check nginx.conf file status
+  stat:
+    path: /etc/nginx/nginx.conf
+  register: nginx_conf_stat
+
+- name: Copy file nginx.conf if not exist
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: 0644
+  when: nginx_conf_stat.stat.exists == false
+
+- name: restart service nginx
+  systemd:
+    name: nginx
+    state: started
+    enabled: yes

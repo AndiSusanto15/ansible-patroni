@@ -1,0 +1,9 @@
+---
+- name: Setup vhost nginx
+  template:
+    src: nginx-vhosts.conf.j2
+    dest: "{{ nginx_vhost_path }}/{{ item.filename }}"
+    owner: root
+    group: root
+    mode: 0644
+  with_items: "{{ nginx_vhost }}"

@@ -1,0 +1,34 @@
+#  ██████╗ ██████╗ ███╗   ███╗███╗   ███╗ ██████╗ ███╗   ██╗
+# ██╔════╝██╔═══██╗████╗ ████║████╗ ████║██╔═══██╗████╗  ██║
+# ██║     ██║   ██║██╔████╔██║██╔████╔██║██║   ██║██╔██╗ ██║
+# ██║     ██║   ██║██║╚██╔╝██║██║╚██╔╝██║██║   ██║██║╚██╗██║
+# ╚██████╗╚██████╔╝██║ ╚═╝ ██║██║ ╚═╝ ██║╚██████╔╝██║ ╚████║
+#  ╚═════╝ ╚═════╝ ╚═╝     ╚═╝╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+---
+- name: Update all packages
+  apt:
+    name: "*"
+    state: latest
+  when: with_update_packages|bool
+
+- name: Be sure common packages is installed
+  apt:
+    name:
+      - vim
+      - wget
+      - curl
+      - git
+      - htop
+      - net-tools
+      - mlocate
+      - chrony
+      - tree
+      - rsync
+      - nano
+      - psmisc
+      - supervisor
+      - acl
+    state: present
+    update_cache: yes
+
+- include_tasks: add-pubkey.yml

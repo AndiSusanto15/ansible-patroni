@@ -1,0 +1,7 @@
+---
+# handlers file for ha-postgresql
+- name: restart patroni
+  systemd:
+    name: patroni
+    state: restarted
+    enabled: yes

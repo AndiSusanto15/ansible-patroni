@@ -1,0 +1,28 @@
+[{{ php_user_pool_user }}]
+
+listen = /var/run/phpfpm-{{ php_user_pool_user }}.sock
+listen.backlog = 65535
+listen.allowed_clients = 127.0.0.1
+
+listen.owner = {{ php_user_pool_user }}
+listen.group = {{ php_user_pool_user }}
+listen.mode = 0666
+user = {{ php_user_pool_user }}
+group = {{ php_user_pool_user }}
+pm = dynamic
+pm.max_children = {{ php_fpm_pm_max_children }}
+pm.start_servers = {{ php_fpm_pm_start_servers }}
+pm.min_spare_servers = {{ php_fpm_pm_min_spare_servers }}
+pm.max_spare_servers = {{ php_fpm_pm_max_spare_servers }}
+pm.max_requests = {{ php_fpm_pm_max_requests }}
+
+request_terminate_timeout = 2m
+request_slowlog_timeout = 5s
+slowlog = /var/log/{{ php_user_pool_user }}-slow.log
+rlimit_core = unlimited
+catch_workers_output = yes
+security.limit_extensions = .php
+
+php_flag[display_errors] = off
+php_admin_value[error_log] = /var/log/php-{{ php_user_pool_user }}-error.log
+php_admin_flag[log_errors] = on

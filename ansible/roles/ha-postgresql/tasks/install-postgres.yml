@@ -1,0 +1,36 @@
+---
+- name: Get the apt package facts
+  package_facts:
+    manager: "auto"
+
+# LLVM11 manual install for ubuntu < 20.04
+# - name: besure llvm11 is installed
+#   shell: bash -c "$(wget -O - https://apt.llvm.org/llvm.sh)"
+#   when: ansible_facts.packages.libllvm11 is not defined
+
+- name: Install percona-release latest version
+  apt:
+    deb: https://repo.percona.com/apt/percona-release_latest.generic_all.deb
+  when: ansible_facts['packages']['percona-release'] is not defined
+
+- name: Enable repo ppg13
+  command: percona-release setup ppg-13
+
+- name: Install percona distribution for postgreSQL
+  apt:
+    name:
+      - percona-postgresql-13
+      - percona-postgresql-13-repack
+      - percona-postgresql-13-pgaudit
+      - percona-pgbackrest
+      - percona-patroni
+      - percona-pg-stat-monitor13
+      - percona-postgresql-contrib
+    state: present
+  when: ansible_facts['packages']['percona-patroni'] is not defined
+
+- name: Stop and disable service  postgresql-13
+  systemd:
+    name: postgresql
+    state: stopped
+    enabled: no

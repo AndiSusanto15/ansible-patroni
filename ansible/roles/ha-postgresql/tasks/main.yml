@@ -1,0 +1,5 @@
+---
+# tasks file for ha-postgresql
+- include_tasks: prepare.yml
+- include_tasks: install-postgres.yml
+- include_tasks: install-patroni.yml

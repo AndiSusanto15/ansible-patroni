@@ -1,0 +1,8 @@
+---
+- include_tasks: 00-create-user.yml
+- include_tasks: 02-php-fpm.yml
+- include_tasks: 03-composer.yml
+- include_tasks: 04-nginx.yml
+- include_tasks: 05-nginx-vhosts.yml
+  when: setup_vhost|bool
+- include_tasks: 06-postgresql-client.yml

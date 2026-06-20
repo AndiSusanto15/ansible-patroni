@@ -1,0 +1,16 @@
+---
+- name: intall etcd
+  apt:
+    name: etcd
+    state: present
+  
+- name: copy config to /etc/default/etcd
+  template:
+    src: "{{ playbook_dir }}/templates/etcd.j2"
+    dest: /etc/default/etcd
+
+- name: restart etcd
+  systemd:
+    service: etcd
+    state: restarted
+    enabled: yes

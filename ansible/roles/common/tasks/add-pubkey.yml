@@ -1,0 +1,7 @@
+- name: Copy batutah pubkey
+  authorized_key:
+    user: "{{ ansible_user }}"
+    key: "{{ item }}"
+  with_items:
+    - "{{ lookup('file', '/home/batutah/.ssh/batutah-len.pub') }}"
+    - "{{ lookup('file', '/home/batutah/.ssh/mbatutah.pub') }}"

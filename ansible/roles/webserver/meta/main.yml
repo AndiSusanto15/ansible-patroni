@@ -1,0 +1,19 @@
+galaxy_info:
+  author: Batutah
+  description: Role setup new instance server pigimaru projects
+  company: Forta Digital Informatika
+
+  license: license (GPL-2.0-or-later, MIT, etc)
+
+  min_ansible_version: 2.9
+
+  platforms:
+  - name: Ubuntu
+    versions:
+    - 20
+
+  galaxy_tags:
+    - server
+    - pigimaru
+    
+dependencies: []

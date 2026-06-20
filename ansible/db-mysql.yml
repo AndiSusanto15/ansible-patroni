@@ -1,0 +1,38 @@
+---
+- hosts: all
+  become: yes
+  vars:
+    # POSTGRESQL
+    postgresql_databases: 
+      - name: mim
+    postgresql_users:
+      - name: vagrant
+        password: "{{ postgresql_user_password }}"
+    
+    postgresql_global_config_options:
+      - option: unix_socket_directories
+        value: '{{ postgresql_unix_socket_directories | join(",") }}' 
+      - option: listen_addresses
+        value: '*'
+
+    postgresql_hba_entries:
+    - { type: local,  database: all, user: postgres,  auth_method: trust }
+    - { type: local,  database: all, user: all,       auth_method: trust }
+    - { type: host,   database: all, user: all,       address: '0.0.0.0/0', auth_method: trust }
+
+    # MYSQL
+    mysql_root_password: "{{ mysql_root_password }}"
+    mysql_databases:
+      - name: mim
+        encoding: utf8mb4
+        collation: utf8mb4_general_ci
+    mysql_users:
+      - name: mim
+        host: "%"
+        password: "{{ mysql_user_password }}"
+        priv: "mim.*:ALL"
+
+  roles:
+    # - common
+    # - batutah.postgresql
+    - geerlingguy.mysql

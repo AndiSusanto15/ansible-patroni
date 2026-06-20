@@ -1,0 +1,18 @@
+- name: Get the apt package facts
+  package_facts:
+    manager: "auto"
+
+- name: Install percona-release latest version
+  apt:
+    deb: https://repo.percona.com/apt/percona-release_latest.generic_all.deb
+  when: ansible_facts['packages']['percona-release'] is not defined
+
+- name: Enable repo ppg13
+  command: percona-release setup ppg-13
+
+- name: Install percona distribution for postgreSQL client
+  apt:
+    name:
+      - percona-postgresql-client-13
+    state: present
+  when: ansible_facts['packages']['percona-patroni'] is not defined
